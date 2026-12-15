@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Do An 2 - Giam sat va dieu khien ESP32</title>
+<title>Đồ án 2 - Giám sát và điều khiển ESP32</title>
 <style>
 :root{--bg:#0f172a;--card:#1e293b;--line:#334155;--txt:#e2e8f0;--mut:#94a3b8;--ok:#22c55e;--bad:#ef4444;--acc:#38bdf8;--warn:#f59e0b}
 *{box-sizing:border-box}
@@ -38,53 +38,53 @@ small{color:var(--mut)}
 </head>
 <body>
 <header>
-  <h1>Do An 2 - ESP32 Monitor</h1>
-  <span class="pill"><span class="dot" id="mqttDot"></span><span id="mqttTxt">MQTT: chua ket noi</span> &nbsp;|&nbsp; <span class="dot" id="espDot"></span><span id="espTxt">ESP32: ?</span></span>
+  <h1>Đồ án 2 - ESP32 Monitor</h1>
+  <span class="pill"><span class="dot" id="mqttDot"></span><span id="mqttTxt">MQTT: chưa kết nối</span> &nbsp;|&nbsp; <span class="dot" id="espDot"></span><span id="espTxt">ESP32: ?</span></span>
 </header>
 <main>
   <div class="grid">
-    <div class="card"><div class="k">Nhiet do</div><div class="v" id="vT">--<span class="u"> &deg;C</span></div></div>
-    <div class="card"><div class="k">Do am</div><div class="v" id="vH">--<span class="u"> %</span></div></div>
-    <div class="card"><div class="k">Anh sang</div><div class="v" id="vL">--<span class="u"> lux</span></div></div>
-    <div class="card"><div class="k">Mua (cam bien)</div><div class="v" id="vR">--</div><small id="vAO"></small></div>
-    <div class="card"><div class="k">Xac suat mua (p30)</div><div class="v" id="vP">--<span class="u"> %</span></div><small id="vSrc"></small></div>
-    <div class="card"><div class="k">Mai che</div><div class="v" id="vRoof">--</div></div>
+    <div class="card"><div class="k">Nhiệt độ</div><div class="v" id="vT">--<span class="u"> &deg;C</span></div></div>
+    <div class="card"><div class="k">Độ ẩm</div><div class="v" id="vH">--<span class="u"> %</span></div></div>
+    <div class="card"><div class="k">Ánh sáng</div><div class="v" id="vL">--<span class="u"> lux</span></div></div>
+    <div class="card"><div class="k">Mưa (cảm biến)</div><div class="v" id="vR">--</div><small id="vAO"></small></div>
+    <div class="card"><div class="k">Xác suất mưa (p30)</div><div class="v" id="vP">--<span class="u"> %</span></div><small id="vSrc"></small></div>
+    <div class="card"><div class="k">Mái che</div><div class="v" id="vRoof">--</div></div>
   </div>
 
-  <h2>Che do</h2>
+  <h2>Chế độ</h2>
   <div class="row">
     <button class="mode" id="btnMode">--</button>
-    <small>AUTO: ESP32 tu dieu khien theo nguong. MANUAL: ban bat tat tay.</small>
+    <small>AUTO: ESP32 tự điều khiển theo ngưỡng. MANUAL: bạn bật/tắt bằng tay.</small>
   </div>
 
-  <h2>Thiet bi</h2>
+  <h2>Thiết bị</h2>
   <div class="row">
-    <div class="dev"><button id="bFan">Quat</button><span class="st" id="sFan"></span></div>
-    <div class="dev"><button id="bPump">Bom phun suong</button><span class="st" id="sPump"></span></div>
-    <div class="dev"><button id="bLight">Den bo sung</button><span class="st" id="sLight"></span></div>
-    <div class="dev"><button id="bRoof">Mai che</button><span class="st" id="sRoof"></span></div>
-    <div class="dev"><button id="bMute">Tat coi</button><span class="st" id="sMute"></span></div>
+    <div class="dev"><button id="bFan">Quạt</button><span class="st" id="sFan"></span></div>
+    <div class="dev"><button id="bPump">Bơm phun sương</button><span class="st" id="sPump"></span></div>
+    <div class="dev"><button id="bLight">Đèn bổ sung</button><span class="st" id="sLight"></span></div>
+    <div class="dev"><button id="bRoof">Mái che</button><span class="st" id="sRoof"></span></div>
+    <div class="dev"><button id="bMute">Tắt còi</button><span class="st" id="sMute"></span></div>
   </div>
 
-  <h2>Xac suat mua (p30)</h2>
+  <h2>Xác suất mưa (p30)</h2>
   <div class="row">
-    <div style="flex:1 1 260px"><input type="range" id="pSlider" min="0" max="100" value="0"><small>Keo de gui gia tri tay: <b id="pVal">0</b> %</small></div>
-    <button id="bApi">Dung du bao Open-Meteo</button>
+    <div style="flex:1 1 260px"><input type="range" id="pSlider" min="0" max="100" value="0"><small>Kéo để gửi giá trị tay: <b id="pVal">0</b> %</small></div>
+    <button id="bApi">Dùng dự báo Open-Meteo</button>
   </div>
 
-  <h2>Lich su (nhiet do va do am)</h2>
+  <h2>Lịch sử (nhiệt độ và độ ẩm)</h2>
   <canvas id="chart" width="900" height="180"></canvas>
-  <div class="legend"><span style="color:#f87171">&#9632; Nhiet do</span> &nbsp; <span style="color:#38bdf8">&#9632; Do am</span> &nbsp; (toi da 120 diem gan nhat)</div>
+  <div class="legend"><span style="color:#f87171">&#9632; Nhiệt độ</span> &nbsp; <span style="color:#38bdf8">&#9632; Độ ẩm</span> &nbsp; (tối đa 120 điểm gần nhất)</div>
 
-  <h2>Ket noi</h2>
+  <h2>Kết nối</h2>
   <div class="grid">
     <div><small>Broker (WebSocket)</small><input type="text" id="cfgUrl"></div>
-    <div><small>Topic goc</small><input type="text" id="cfgBase"></div>
+    <div><small>Topic gốc</small><input type="text" id="cfgBase"></div>
   </div>
-  <div class="row" style="margin-top:8px"><button id="bSave">Luu va ket noi lai</button></div>
-  <small>Cung topic goc voi hang <code>MQTT_BASE</code> trong code ESP32. Broker cong khai khong co mat khau: giu topic goc kin.</small>
+  <div class="row" style="margin-top:8px"><button id="bSave">Lưu và kết nối lại</button></div>
+  <small>Cùng topic gốc với hằng <code>MQTT_BASE</code> trong code ESP32. Broker công khai không có mật khẩu: giữ topic gốc kín.</small>
 
-  <h2>Nhat ky</h2>
+  <h2>Nhật ký</h2>
   <div class="log" id="log"></div>
 </main>
 
@@ -103,39 +103,39 @@ function setMqtt(state,txt){ $("mqttDot").className="dot "+state; $("mqttTxt").t
 
 function connect(){
   if (client) { try{ client.end(true); }catch(e){} }
-  setMqtt("wait","dang ket noi...");
-  if (typeof mqtt === "undefined") { setMqtt("", "khong tai duoc thu vien mqtt.js"); log("Khong tai duoc mqtt.js (kiem tra mang)"); return; }
+  setMqtt("wait","đang kết nối...");
+  if (typeof mqtt === "undefined") { setMqtt("", "không tải được thư viện mqtt.js"); log("Không tải được mqtt.js (kiểm tra mạng)"); return; }
   client = mqtt.connect(cfg.url, {clientId:"web-"+Math.random().toString(16).slice(2,10), reconnectPeriod:3000, connectTimeout:10000, clean:true});
-  client.on("connect", ()=>{ setMqtt("on","da ket noi"); client.subscribe(cfg.base+"/telemetry"); client.subscribe(cfg.base+"/status"); log("Da ket noi broker, nghe "+cfg.base+"/#"); });
-  client.on("reconnect", ()=> setMqtt("wait","dang ket noi lai..."));
-  client.on("close", ()=> setMqtt("","mat ket noi"));
-  client.on("error", e=> log("Loi MQTT: "+e.message));
+  client.on("connect", ()=>{ setMqtt("on","đã kết nối"); client.subscribe(cfg.base+"/telemetry"); client.subscribe(cfg.base+"/status"); log("Đã kết nối broker, nghe "+cfg.base+"/#"); });
+  client.on("reconnect", ()=> setMqtt("wait","đang kết nối lại..."));
+  client.on("close", ()=> setMqtt("","mất kết nối"));
+  client.on("error", e=> log("Lỗi MQTT: "+e.message));
   client.on("message", (topic,payload)=>{
     const t = topic.slice(cfg.base.length+1);
-    if (t==="telemetry") { try{ last = JSON.parse(payload.toString()); lastRx = Date.now(); render(); }catch(e){ log("JSON loi"); } }
+    if (t==="telemetry") { try{ last = JSON.parse(payload.toString()); lastRx = Date.now(); render(); }catch(e){ log("JSON lỗi"); } }
     else if (t==="status") log("ESP32 status: "+payload.toString());
   });
 }
 function send(sub, val){
-  if (!client || !client.connected) { log("Chua ket noi, khong gui duoc "+sub); return; }
-  client.publish(cfg.base+"/cmd/"+sub, String(val)); log("Gui "+sub+" = "+val);
+  if (!client || !client.connected) { log("Chưa kết nối, không gửi được "+sub); return; }
+  client.publish(cfg.base+"/cmd/"+sub, String(val)); log("Gửi "+sub+" = "+val);
 }
 
 function render(){
   const d = last; if (!d) return;
   const f = (x,n)=> (x===null||x===undefined||isNaN(x)) ? "--" : Number(x).toFixed(n);
   $("vT").firstChild.nodeValue = f(d.t,1); $("vH").firstChild.nodeValue = f(d.h,0); $("vL").firstChild.nodeValue = f(d.lux,0);
-  $("vR").textContent = d.rain ? "DANG MUA" : "Kho"; $("vR").className = "v "+(d.rain?"rain":"");
+  $("vR").textContent = d.rain ? "ĐANG MƯA" : "Khô"; $("vR").className = "v "+(d.rain?"rain":"");
   $("vAO").textContent = "AO = "+d.ao;
   $("vP").firstChild.nodeValue = d.p30; $("vP").className = "v "+(d.p30>=70?"alarm":"");
-  $("vSrc").textContent = d.src==="api" ? "nguon: du bao Open-Meteo" : "nguon: gia tri tay";
-  $("vRoof").textContent = d.roof ? "DONG" : "MO";
+  $("vSrc").textContent = d.src==="api" ? "nguồn: dự báo Open-Meteo" : "nguồn: giá trị tay";
+  $("vRoof").textContent = d.roof ? "ĐÓNG" : "MỞ";
   const auto = d.mode==="AUTO";
-  $("btnMode").textContent = "Che do: "+d.mode+" (bam de doi)";
+  $("btnMode").textContent = "Chế độ: "+d.mode+" (bấm để đổi)";
   [["bFan","sFan","fan"],["bPump","sPump","pump"],["bLight","sLight","lamp"],["bRoof","sRoof","roof"]].forEach(([b,s,k])=>{
-    $(b).classList.toggle("on", !!d[k]); $(b).disabled = auto; $(s).textContent = (k==="roof"? (d.roof?"Dang dong":"Dang mo") : (d[k]?"Dang BAT":"Dang tat")) + (auto?" (AUTO)":"");
+    $(b).classList.toggle("on", !!d[k]); $(b).disabled = auto; $(s).textContent = (k==="roof"? (d.roof?"Đang đóng":"Đang mở") : (d[k]?"Đang BẬT":"Đang tắt")) + (auto?" (AUTO)":"");
   });
-  $("bMute").classList.toggle("on", !!d.mute); $("sMute").textContent = d.mute?"Coi da tat":"Coi bat khi co mua";
+  $("bMute").classList.toggle("on", !!d.mute); $("sMute").textContent = d.mute?"Còi đã tắt":"Còi bật khi có mưa";
   if (!isNaN(d.t) && d.t!==null) { hist.push([d.t,d.h]); if (hist.length>120) hist.shift(); drawChart(); }
 }
 function drawChart(){
@@ -148,7 +148,7 @@ function drawChart(){
 }
 setInterval(()=>{
   const on = Date.now()-lastRx < 15000 && lastRx>0;
-  $("espDot").className = "dot "+(on?"on":""); $("espTxt").textContent = "ESP32: "+(on?"online":(lastRx?"offline":"cho du lieu"));
+  $("espDot").className = "dot "+(on?"on":""); $("espTxt").textContent = "ESP32: "+(on?"online":(lastRx?"offline":"chờ dữ liệu"));
 }, 1000);
 
 $("btnMode").onclick = ()=> send("mode", last && last.mode==="AUTO" ? "manual" : "auto");
