@@ -72,6 +72,17 @@ small{color:var(--mut)}
     <button id="bApi">Dùng dự báo Open-Meteo</button>
   </div>
 
+  <h2>Giả lập cảm biến (điền số)</h2>
+  <div class="row" style="align-items:end">
+    <div><small>Nhiệt độ (&deg;C)</small><input type="number" id="simT" value="28" step="0.5" style="width:90px"></div>
+    <div><small>Độ ẩm (%)</small><input type="number" id="simH" value="60" min="0" max="100" style="width:90px"></div>
+    <div><small>Ánh sáng (lux)</small><input type="number" id="simL" value="500" min="0" style="width:100px"></div>
+    <button id="bSimRain">Mưa: KHÔ</button>
+    <button id="bSimGo" class="mode">Gửi và bật giả lập</button>
+    <button id="bSimOff">Dùng cảm biến thật</button>
+  </div>
+  <small id="simSt">Giả lập: tắt. Điền số rồi bấm "Gửi và bật giả lập"; ESP32 dùng các giá trị này thay cho cảm biến.</small>
+
   <h2>Lịch sử (nhiệt độ và độ ẩm)</h2>
   <canvas id="chart" width="900" height="180"></canvas>
   <div class="legend"><span style="color:#f87171">&#9632; Nhiệt độ</span> &nbsp; <span style="color:#38bdf8">&#9632; Độ ẩm</span> &nbsp; (tối đa 120 điểm gần nhất)</div>
@@ -127,6 +138,7 @@ function render(){
   $("vT").firstChild.nodeValue = f(d.t,1); $("vH").firstChild.nodeValue = f(d.h,0); $("vL").firstChild.nodeValue = f(d.lux,0);
   $("vR").textContent = d.rain ? "ĐANG MƯA" : "Khô"; $("vR").className = "v "+(d.rain?"rain":"");
   $("vAO").textContent = "AO = "+d.ao;
+  $("simSt").textContent = d.sim ? "Giả lập: ĐANG BẬT (ESP32 dùng số đã điền)" : "Giả lập: tắt (dùng cảm biến thật).";
   $("vP").firstChild.nodeValue = d.p30; $("vP").className = "v "+(d.p30>=70?"alarm":"");
   $("vSrc").textContent = d.src==="api" ? "nguồn: dự báo Open-Meteo" : "nguồn: giá trị tay";
   $("vRoof").textContent = d.roof ? "ĐÓNG" : "MỞ";
@@ -160,6 +172,10 @@ $("bMute").onclick = ()=> send("mute", last && last.mute ? 0 : 1);
 $("pSlider").oninput = e=> $("pVal").textContent = e.target.value;
 $("pSlider").onchange = e=> send("p30", e.target.value);
 $("bApi").onclick = ()=> send("api", 1);
+let simRain = 0;
+$("bSimRain").onclick = ()=>{ simRain = simRain?0:1; $("bSimRain").textContent = "Mưa: "+(simRain?"ĐANG MƯA":"KHÔ"); $("bSimRain").classList.toggle("on", !!simRain); };
+$("bSimGo").onclick = ()=>{ send("simt",$("simT").value); send("simh",$("simH").value); send("simlux",$("simL").value); send("simrain",simRain); send("sim",1); };
+$("bSimOff").onclick = ()=> send("sim", 0);
 $("bSave").onclick = ()=>{
   cfg = {url:$("cfgUrl").value.trim()||DEFAULT_URL, base:$("cfgBase").value.trim().replace(/\/+$/,"")||DEFAULT_BASE};
   try{ localStorage.setItem("doan2cfg", JSON.stringify(cfg)); }catch(e){}
