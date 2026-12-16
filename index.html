@@ -176,6 +176,10 @@ let simRain = 0;
 $("bSimRain").onclick = ()=>{ simRain = simRain?0:1; $("bSimRain").textContent = "Mưa: "+(simRain?"ĐANG MƯA":"KHÔ"); $("bSimRain").classList.toggle("on", !!simRain); };
 $("bSimGo").onclick = ()=>{ send("simt",$("simT").value); send("simh",$("simH").value); send("simlux",$("simL").value); send("simrain",simRain); send("sim",1); };
 $("bSimOff").onclick = ()=> send("sim", 0);
+// tự gửi ngay khi chỉnh số hoặc bấm Mưa (chỉ khi giả lập đang bật, hoặc lần đầu chỉnh)
+let simT0=null; function simAuto(){ clearTimeout(simT0); simT0=setTimeout(()=>$("bSimGo").click(), 400); }
+["simT","simH","simL"].forEach(id=>{ $(id).oninput = simAuto; $(id).onchange = simAuto; });
+$("bSimRain").addEventListener("click", simAuto);
 $("bSave").onclick = ()=>{
   cfg = {url:$("cfgUrl").value.trim()||DEFAULT_URL, base:$("cfgBase").value.trim().replace(/\/+$/,"")||DEFAULT_BASE};
   try{ localStorage.setItem("doan2cfg", JSON.stringify(cfg)); }catch(e){}
