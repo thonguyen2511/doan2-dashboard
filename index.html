@@ -77,9 +77,15 @@ small{color:var(--mut)}
     <div><small>Nhiệt độ (&deg;C)</small><input type="number" id="simT" value="28" step="0.5" style="width:90px"></div>
     <div><small>Độ ẩm (%)</small><input type="number" id="simH" value="60" min="0" max="100" style="width:90px"></div>
     <div><small>Ánh sáng (lux)</small><input type="number" id="simL" value="500" min="0" style="width:100px"></div>
-    <button id="bSimRain">Mưa: KHÔ</button>
     <button id="bSimGo" class="mode">Gửi và bật giả lập</button>
     <button id="bSimOff">Dùng cảm biến thật</button>
+  </div>
+  <div class="row" style="margin-top:8px" id="lvRow">
+    <small>Kịch bản thời tiết:</small>
+    <button data-lv="dry" class="on">Khô / nắng</button>
+    <button data-lv="drizzle">Mưa lâm râm</button>
+    <button data-lv="mod">Mưa vừa</button>
+    <button data-lv="heavy">Mưa to</button>
   </div>
   <small id="simSt">Giả lập: tắt. Điền số rồi bấm "Gửi và bật giả lập"; ESP32 dùng các giá trị này thay cho cảm biến.</small>
 
@@ -173,13 +179,20 @@ $("pSlider").oninput = e=> $("pVal").textContent = e.target.value;
 $("pSlider").onchange = e=> send("p30", e.target.value);
 $("bApi").onclick = ()=> send("api", 1);
 let simRain = 0;
-$("bSimRain").onclick = ()=>{ simRain = simRain?0:1; $("bSimRain").textContent = "Mưa: "+(simRain?"ĐANG MƯA":"KHÔ"); $("bSimRain").classList.toggle("on", !!simRain); };
+// kịch bản: nhiệt độ, độ ẩm, ánh sáng, mưa, xác suất mưa p30 cho từng mức
+const LV = { dry:[32,60,800,0,10], drizzle:[27,85,250,1,75], mod:[25,92,120,1,90], heavy:[23,97,50,1,100] };
+document.querySelectorAll("#lvRow button").forEach(b=> b.onclick = ()=>{
+  const v = LV[b.dataset.lv]; simRain = v[3];
+  $("simT").value=v[0]; $("simH").value=v[1]; $("simL").value=v[2];
+  document.querySelectorAll("#lvRow button").forEach(x=>x.classList.toggle("on", x===b));
+  $("bSimGo").click(); send("p30", v[4]);
+});
 $("bSimGo").onclick = ()=>{ send("simt",$("simT").value); send("simh",$("simH").value); send("simlux",$("simL").value); send("simrain",simRain); send("sim",1); };
 $("bSimOff").onclick = ()=> send("sim", 0);
 // tự gửi ngay khi chỉnh số hoặc bấm Mưa (chỉ khi giả lập đang bật, hoặc lần đầu chỉnh)
 let simT0=null; function simAuto(){ clearTimeout(simT0); simT0=setTimeout(()=>$("bSimGo").click(), 400); }
 ["simT","simH","simL"].forEach(id=>{ $(id).oninput = simAuto; $(id).onchange = simAuto; });
-$("bSimRain").addEventListener("click", simAuto);
+
 $("bSave").onclick = ()=>{
   cfg = {url:$("cfgUrl").value.trim()||DEFAULT_URL, base:$("cfgBase").value.trim().replace(/\/+$/,"")||DEFAULT_BASE};
   try{ localStorage.setItem("doan2cfg", JSON.stringify(cfg)); }catch(e){}
